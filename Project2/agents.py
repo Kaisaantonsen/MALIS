@@ -140,7 +140,23 @@ class BestPlan:
         self.policy = np.zeros((HOURS, SIZE, SIZE), dtype=int)
 
     def solve(self, bay):
-        raise NotImplementedError("Task 5")
+        states = sorted(bay.states(), reverse=True)
+
+        for state in states:
+            returns = []
+
+            for action in range(N_ACTIONS):
+                next_state, reward, done = bay.model(state, action)
+
+                if done:
+                    value = reward
+                else:
+                    value = reward + self.value[next_state]
+
+                returns.append(value)
+
+            self.policy[state] = np.argmax(returns)
+            self.value[state] = max(returns)
 
     def act(self, state):
         """Best action for state (hour, x, y)."""
