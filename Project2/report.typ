@@ -228,6 +228,55 @@ Observation and explanation:\
 The agent with gamma 0.5 performs best, reaching around 28 kg per day. Gamma 0.02 reaches approximately 26 kg, while gamma 10 performs much worse. This could imply that giving too much weight to future rewards can negatively affect learning in this experiment.
 
 = Part IV: Safe or fast 
+== Task 10
+Both methods update $Q(S, A)$ after each hour, but they use a different target. Q-learning uses the best next action: $R + gamma max_a Q(S', a)$. It learns the best plan, as if the agent will stop exploring. SARSA uses the next action that the agent really chooses: $R + gamma Q(S', A')$. This action can be a random one, so SARSA learns the value of the exploring agent.
+
+In our stormy bay, spot 0 gives 8.1 kg per hour, but it has rocks on three sides. Spot 1 gives 6.0 kg per hour, and it is in a corner with no rock around it. Both spots are 4 cells from the harbor. With ε = 0.1, a boat fishing at spot 0 makes a random move into a rock with probability 0.1 × 3/5 = 6% per hour. Q-learning does not see this risk, because it always assumes the best next action. So we predicted that Q-learning would learn spot 0. SARSA sees the wrecks (−50 kg), so spot 0 looks worse to it. So we predicted that SARSA would learn the safe spot 1. This is like the cliff walking example in the book (Example 6.6).
+
+== Task 11
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    align: center,
+    inset: 5pt,
+    stroke: 0.5pt + black,
+    table.header(
+      table.cell(fill: rgb("#9fb6c6"))[*Method*],
+      table.cell(fill: rgb("#9fb6c6"))[*Learned spot*],
+      table.cell(fill: rgb("#9fb6c6"))[*Learned route (kg)*],
+      table.cell(fill: rgb("#9fb6c6"))[*Last 2,000 days (kg/day)*],
+      table.cell(fill: rgb("#9fb6c6"))[*Wrecks per run*],
+    ),
+    [Q-learning], [0 (5 of 5 runs)], [44.8], [13.1], [5,993],
+    [SARSA], [1 (5 of 5 runs)], [23.4], [14.8], [1,595],
+  ),
+  caption: [ε = 0.1, initial values 50 kg, 20,000 days, mean of 5 runs. Learned route: expected catch without exploration.],
+) <sarsa-q>
+
+Our prediction was right in all 5 runs. Q-learning learns the best route: 8 hours at spot 0, then it is towed back (44.8 kg). But while it explores, it wrecks on 30% of the days, so it brings back only 13.1 kg per day. SARSA learns the safe route to spot 1. It wrecks on only 8% of the days, so it brings back more fish while it explores (14.8 kg per day). But its route is much worse once it stops exploring (23.4 kg). It is not even the best route to spot 1 (28 kg), because its values describe the exploring agent.
+
+== Task 12
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    align: center,
+    inset: 5pt,
+    stroke: 0.5pt + black,
+    table.header(
+      table.cell(fill: rgb("#9fb6c6"))[*Decay*],
+      table.cell(fill: rgb("#9fb6c6"))[*Final ε*],
+      table.cell(fill: rgb("#9fb6c6"))[*Q-learning*],
+      table.cell(fill: rgb("#9fb6c6"))[*SARSA*],
+    ),
+    [100], [0.0005], [spot 0, 44.6 kg/day], [spot 0, 44.5 kg/day],
+    [1,000], [0.005], [spot 0, 42.8 kg/day], [spot 0, 40.7 kg/day],
+    [10,000], [0.033], [spot 0, 32.1 kg/day], [spot 1, 21.7 kg/day],
+  ),
+  caption: [ε = 0.1 / (1 + day / decay), same settings, mean of 5 runs, catch over the last 2,000 days.],
+) <decay>
+
+When ε decreases fast (decay 100 or 1,000), SARSA also learns spot 0, and both methods get close to the best plan. When ε goes to 0, the next action is the greedy one, so SARSA and Q-learning learn the same thing. When ε decreases slowly (decay 10,000), ε is still 0.033 at the end, so SARSA still learns the safe spot. The danger of spot 0 comes from the random moves, not from the plan. Q-learning is fast: it learns the best plan, whatever the exploration. SARSA is safe: it takes the exploration into account. Once the agent stops exploring, they agree.
+
 = Contributions
 When  working  on  this  project,  we  tried  our  best  to  divide  the  work  equally  among  each
 other, which we feel like we succeeded in. Even though we worked on different tasks, everyone has

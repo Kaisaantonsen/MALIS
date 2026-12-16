@@ -224,3 +224,45 @@ class QLearningAgent(LearningAgent):
 
 # Tasks 11 and 12 (optional): add your SARSA agent below, as a subclass of LearningAgent
 # (or of your QLearningAgent, if you want to reuse its code).
+
+
+class SARSAAgent(QLearningAgent):
+    """SARSA (Tasks 11 and 12). Same as QLearningAgent, except the update:
+
+        Q-learning target: reward + gamma * max Q(next_state)          (best next action)
+        SARSA target:      reward + gamma * Q(next_state, next_action) (next action really chosen)
+
+    decay: None keeps epsilon fixed. Otherwise epsilon = epsilon0 / (1 + day / decay).
+    """
+
+    def __init__(self, gamma=1.0, epsilon=0.1, alpha=0.1, initial_value=0.0, decay=None, seed=None):
+        super().__init__(gamma=gamma, epsilon=epsilon, alpha=alpha, initial_value=initial_value, seed=seed)
+        self.epsilon0 = epsilon
+        self.decay = decay
+
+    def choose(self, state):
+        if self.decay is not None:
+            self.epsilon = self.epsilon0 / (1 + self.day / self.decay)
+        return super().choose(state)
+
+    def update(self, state, action, reward, next_state, next_action, done):
+        t, x, y = state
+        if done:
+            target = reward
+        else:
+            nt, nx, ny = next_state
+            target = reward + self.gamma * self.Q[nt, nx, ny, next_action]
+        self.Q[t, x, y, action] += self.alpha * (target - self.Q[t, x, y, action])
+
+
+class DecayingQLearningAgent(QLearningAgent):
+    """Q-learning with a decreasing epsilon (Task 12): epsilon0 / (1 + day / decay)."""
+
+    def __init__(self, gamma=1.0, epsilon=0.1, alpha=0.1, initial_value=0.0, decay=1000, seed=None):
+        super().__init__(gamma=gamma, epsilon=epsilon, alpha=alpha, initial_value=initial_value, seed=seed)
+        self.epsilon0 = epsilon
+        self.decay = decay
+
+    def choose(self, state):
+        self.epsilon = self.epsilon0 / (1 + self.day / self.decay)
+        return super().choose(state)
