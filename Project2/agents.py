@@ -170,27 +170,57 @@ class BestPlan:
 
 
 class QLearningAgent(LearningAgent):
-    """Task 8: Q-learning.
+    """Q-learning agent.
 
-    Note: np.argmax returns the first of several equal values. When actions
-    are tied (for instance, a table full of zeros), it always picks action 0.
+    The agent stores a Q-table containing the estimated future catch
+    for every state-action pair.
 
-    Note: without discount (gamma = 1), Q(state, action) estimates the catch
-    from that state until night, not the catch of a single hour.
-
-    Describe here what the agent keeps in memory, how it chooses, and what each
-    parameter means. Add the parameters you need (call super().__init__ first).
+    epsilon: exploration probability.
+    alpha: learning rate.
+    initial_value: initial value of all Q-values.
+    gamma: discount factor.
     """
 
+    def __init__(self, gamma=1.0, epsilon=0.1, alpha=0.1, initial_value=0.0, seed=None):
+        super().__init__(gamma=gamma, seed=seed)
+
+        self.epsilon = epsilon
+        self.alpha = alpha
+
+        self.Q = np.full((HOURS, SIZE, SIZE, N_ACTIONS), initial_value, dtype=float)
+
     def choose(self, state):
-        raise NotImplementedError("Task 8")
+        """Epsilon-greedy action selection."""
+
+        t, x, y = state
+
+        if self.rng.random() < self.epsilon:
+            return int(self.rng.integers(N_ACTIONS))
+
+        values = self.Q[t, x, y]
+        best_actions = np.flatnonzero(values == values.max())
+
+        return int(self.rng.choice(best_actions))
 
     def update(self, state, action, reward, next_state, next_action, done):
-        raise NotImplementedError("Task 8")
+        """Update the Q-value using Q-learning."""
+
+        t, x, y = state
+
+        if done:
+            target = reward
+        else:
+            nt, nx, ny = next_state
+            target = reward + self.gamma * np.max(self.Q[nt, nx, ny])
+
+        self.Q[t, x, y, action] += self.alpha * (target - self.Q[t, x, y, action])
 
     def greedy(self, state):
-        raise NotImplementedError("Task 8")
+        """Return the best learned action without exploration."""
 
+        t, x, y = state
+
+        return int(np.argmax(self.Q[t, x, y]))
 
 # Tasks 11 and 12 (optional): add your SARSA agent below, as a subclass of LearningAgent
 # (or of your QLearningAgent, if you want to reuse its code).

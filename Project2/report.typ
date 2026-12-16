@@ -132,6 +132,81 @@ At towing costs above 8.6 kg per cell, the optimal expected net catch remains co
 These results demonstrate how modifying the reward function changes the optimal policy, even though the state space, action space and transition dynamics remain unchanged. The agent balances the expected reward from additional fishing against the cost of remaining away from the harbor.
 
 = Part II: Planning with a known model 
-= Part III: Learning without the model 
+= Part III: Learning without the model
+== Task 7
+Q-learning is a reinforcement learning algorithm that learns the expected future return of each state-action pair. In our fishing game, the agent maintains a Q-table containing an estimate of the expected return for each hour, boat position and possible action. This return takes into account future rewards, including fish caught and any towing cost.
+
+After each hour at sea, the agent updates the estimated action-value $Q(S_t, A_t)$ for the state and action it has just experienced. This value estimates how beneficial it is to take action $A_t$ in state $S_t$ and then follow an optimal policy.
+
+From Section 6.5, we have the Q-learning update equation:
+
+$
+  Q(S_t, A_t) arrow.l Q(S_t, A_t) + alpha [
+    R_(t+1) + gamma max_(a) Q(S_(t+1), a)
+    - Q(S_t, A_t)
+  ]
+$
+
+Where:
+- $Q(S_t, A_t)$: The estimated value of taking action $A_t$ in state $S_t$.
+- $alpha$: The step-size parameter.
+- $R_(t+1)$: The reward received after taking the action.
+- $gamma$: The discount factor.
+- $S_(t+1)$: The next state reached after taking the action.
+- $max_a Q(S_(t+1), a)$: The highest estimated action-value among the possible actions in the next state.
+
+The update uses the reward received, the current Q-value and the maximum estimated future value of the next state. If the day has ended, there is no future reward to consider, so the update uses only the immediate reward.
+
+The agent chooses actions using an epsilon-greedy strategy. With probability $epsilon$, it selects a random action to explore the environment. Otherwise, it chooses the action with the highest estimated Q-value.
+
+Exploration is important because the agent initially 
+doesn't know which fishing spots are profitable. For exemple, the agent might prefer fishing close to the harbor because it's convenient. However, moving to a further away fishing spot might produce a much higher catch later. In other words, exploration allows the agent to improve its decisions rather than repeatedly choosing the actions that initially appear best.
+
+== Task 8
+
+
+== Task 9
+=== Number of training days
+We compared three agents trained for 1000, 5000 and 10000 days. 
+
+#figure(
+  image("images/training_days.png", width: 85%),
+  caption: [Learning curves for different training days.],
+)
+
+Observation and explanation:\
+The learning curve improves quickly at first and then gradually stabilises around 30 kg per day. The graph shows that the agent learns most of its effective behaviour during the first 1000 days, with only minor improvements from additional training.
+
+=== Exploration rate
+We compared three epsilon values of 0.04, 0.1 and 0.3.
+
+#figure(
+  image("images/exploration_rate.png", width: 85%),
+  caption: [Learning curves for different exploration rates.],
+)
+
+Observation and explanation:\
+The agents with epsilon 0.04 and 0.1 achieve similar results, reaching around 30 kg per day. The agent with epsilon 0.4 performs considerably worse, suggesting that too much random exploration prevents the agent from taking good actions. 
+
+=== Initial Q-values
+We compared three initial values of -15.0, 5 and 25.
+#figure(
+  image("images/initialq_values.png", width: 85%),
+  caption: [Learning curves for different initial Q-values.],
+)
+
+Observation and explanation:\
+The initial value of 0 learns quickly and reaches around 30 kg per day. The value of 25 starts with more unstable performance but eventually achieves the highest catch. The value of -15 learns more steadily but reaches a lower final catch.
+
+=== Towing cost
+We compared three towing costs of 0.02, 0.5 kg and 10 kg per cell. 
+#figure(
+  image("images/towing_cost.png", width: 85%),
+  caption: [Learning curves for different towing costs.],
+)
+
+Observation and explanation:\
+The agent with gamma 0.5 performs best, reaching around 28 kg per day. Gamma 0.02 reaches approximately 26 kg, while gamma 10 performs much worse. This could imply that giving too much weight to future rewards can negatively affect learning in this experiment.
+
 = Part IV: Safe or fast 
 = Contributions
