@@ -163,6 +163,25 @@ Exploration is important because the agent initially
 doesn't know which fishing spots are profitable. For exemple, the agent might prefer fishing close to the harbor because it's convenient. However, moving to a further away fishing spot might produce a much higher catch later. In other words, exploration allows the agent to improve its decisions rather than repeatedly choosing the actions that initially appear best.
 
 == Task 8
+For us, the best plan from Task 5 achieves an expected daily catch of 45.4 kg, while our Q-learning agent learned a route with an expected catch of 38.8 kg. This means that the learned route catches 6.6 kg less per day than the best plan.
+
+#figure(
+  image("images/comparison.png", width: 85%),
+  caption: [Q-learning performance compared with the best plan.],
+)
+
+The agent improves rapidly at first, before stabilising at around 28–30 kg per day. Despite some fluctuations, further training leads to little improvement.
+
+#figure(
+  image("images/comparison_1.png", width: 85%),
+  caption: [Comparison of the best and learned fishing routes.],
+)
+
+The routes also differ. The best plan starts at Spot 1, where it fishes from 09:00 to 13:00, before moving to Spot 2 and fishing there for the rest of the day. The learned route starts at Spot 0 and fishes there from 08:00 to 14:00. It then moves to Spot 2 and fishes from 16:00 to 18:00.
+
+Our Q-learning agent never settles at the harbour, but tends to stay close to it. This behaviour relates to what we learned in Project 1 about exploration and initial values. With an exploration rate of ε = 0.1 and initial Q-values of zero, the agent may not explore distant spots enough to discover potentially better routes.
+
+Both strategies accept two towing penalty at the end of the day instead of returning to the harbour. One interpretation is that continuing to fish is more profitable than spending the final hours returning. However, the learned route does not make the best use of the available fishing spots and time.
 
 
 == Task 9
@@ -210,3 +229,10 @@ The agent with gamma 0.5 performs best, reaching around 28 kg per day. Gamma 0.0
 
 = Part IV: Safe or fast 
 = Contributions
+When  working  on  this  project,  we  tried  our  best  to  divide  the  work  equally  among  each
+other, which we feel like we succeeded in. Even though we worked on different tasks, everyone has
+contributed the same amount to the project.
+
+*Kaisa*: My contribution to this project\
+*Synne*: My contribution to this project was task 7, 8 and 9 in part 3.\
+*Fayad*: My contribution to this project\
