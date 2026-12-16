@@ -284,4 +284,4 @@ contributed the same amount to the project.
 
 *Kaisa*: My contribution to this project\
 *Synne*: My contribution to this project was task 7, 8 and 9 in part 3.\
-*Fayad*: My contribution to this project\
+*Fayad*: My contribution to this project was Part IV (tasks 10, 11 and 12).
