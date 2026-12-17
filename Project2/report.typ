@@ -234,6 +234,8 @@ Both methods update $Q(S, A)$ after each hour, but they use a different target. 
 In our stormy bay, spot 0 gives 8.1 kg per hour, but it has rocks on three sides. Spot 1 gives 6.0 kg per hour, and it is in a corner with no rock around it. Both spots are 4 cells from the harbor. With ε = 0.1, a boat fishing at spot 0 makes a random move into a rock with probability 0.1 × 3/5 = 6% per hour. Q-learning does not see this risk, because it always assumes the best next action. So we predicted that Q-learning would learn spot 0. SARSA sees the wrecks (−50 kg), so spot 0 looks worse to it. So we predicted that SARSA would learn the safe spot 1. This is like the cliff walking example in the book (Example 6.6).
 
 == Task 11
+We use α = 0.1 and γ = 1, as in Task 8: the day is short, so every hour counts the same. We use 5 runs because one run can be lucky.
+
 #figure(
   table(
     columns: (auto, 1fr, 1fr, 1fr, 1fr),
