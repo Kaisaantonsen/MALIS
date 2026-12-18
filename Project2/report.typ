@@ -26,112 +26,255 @@
 
 = Part I: The game as a decision process 
 === Task 2
-Initially, our strategy was to stay relatively close to the harbor to minimize travelling time and avoid towing penalties. Through repeated gameplay, we observed that the expected catch at each fishing spot varied throughout the day. Spot 3 generally provided good catches during the morning, so we initially fished there until approximately 12:00 before moving to Spot 0. We reserved the final two hours to return to the harbor. Over the first 32 days, we achieved an average net catch of 24.6 kg.
+Initially, our strategy was to stay relatively close to the harbor to minimize travelling time and avoid towing penalties. Through repeated rounds, we observed that the expected catch at each fishing spot varied throughout the day. Spot 3 generally provided good catches during the morning, so we initially fished there until approximately 12:00 before moving to Spot 0. We reserved the final two hours to return to the harbor. Over the first 32 days, we achieved an average net catch of 24.6 kg.
 
-After further experimentation, we adjusted our strategy by moving to Spot 2 around midday instead of Spot 0. We also became more willing to accept towing penalties when the expected additional catch justified the cost. On day 44, this strategy resulted in a gross catch of 55.3 kg and a net catch of 45.3 kg after a towing penalty of 10 kg.
+After further attempts, we adjusted our strategy by moving to Spot 2 around midday instead of Spot 0. We also started to accept towing penalties when the expected additional catch justified the cost. On day 44, this strategy resulted in a gross catch of 55.3 kg and a net catch of 45.3 kg after a towing penalty of 10 kg.
 
-When choosing an action, we considered the current position, time of day, remaining fishing time, previous observations of catches at different spots, accumulated catch, and distance to the harbor. Our experience demonstrated that avoiding penalties is not necessarily optimal, as maximizing the total net catch may require sacrificing an immediate reward or accepting a penalty.
+When choosing an action, we considered the current position, time of day, remaining fishing time, previous observations of catches at different spots, accumulated catch, and distance to the harbor. We experienced that avoiding towing penalties is not necessarily optimal, as maximizing the total net catch may require sacrificing an immediate reward or accepting a penalty.
 
 === Task 3
-The fishing game can be formulated as a finite episodic Markov Decision Process (MDP), defined by the state space, action space, transition probabilities, reward function and discount factor.
+
+The fishing game can be formulated as a finite episodic
+Markov Decision Process (MDP).
 
 *State space*
 
-A state is represented by
+According to the Markov property, the state must contain
+all information necessary to determine the distribution
+of the next state and reward, given the current action.
+Based on our observations in Task 2, we define the state as
 
-$ s_t=(t,x_t,y_t) $
+$ s_t = (t, x_t, y_t) $
 
 where $t in {0, dots, 11}$ is the current hour index and
-$(x_t, y_t)$ represents the position of the boat. Since
-the bay consists of $5 times 5$ cells and each day contains
-12 decision hours, the number of nonterminal states is
+$(x_t, y_t)$ is the position of the boat.
 
-$ |cal(S)| = 12 dot 5 dot 5 = 300 $
+The information considered during gameplay can be
+classified as follows:
 
+- *Current position:* Included because it determines
+  fishing opportunities, movement and potential towing
+  costs.
 
-Including a separate absorbing terminal state gives 301 states.
+- *Time of day:* Included because the catch distribution
+  varies throughout the day. We observed that Spot 3
+  was preferable in the morning and Spot 2 in the afternoon.
+
+- *Remaining fishing time:* Not included separately,
+  since it can be derived from the current hour as $12-t$.
+
+- *Previous observations of catches:* Not included.
+  Although useful for identifying profitable fishing spots,
+  previous catches do not influence future catch distributions.
+
+- *Accumulated catch:* Not included because neither future
+  catches nor towing costs depend on the amount already caught.
+
+- *Distance to the harbor:* Not included separately,
+  since it can be calculated from the current position.
+
+Since the bay consists of $5 times 5$ cells and each day
+contains 12 decision hours, the number of possible
+nonterminal state combinations is
+
+$ |cal(S)| = 12 dot 5 dot 5 = 300. $
+
+Including a separate terminal state gives 301 states,
+although not all combinations are reachable from the
+initial harbor position.
 
 *Action space*
 
-At each time step, the agent can choose between five actions:
+The agent can choose between five actions:
 
-$ |cal(A)|=\{N,S,E,W,F\} $
+$ cal(A) = {N, S, E, W, F} $
 
-corresponding to moving north, south, east, west, or fishing. Every action consumes one hour.
+corresponding to moving north, south, east, west, or
+fishing. Each action consumes one hour. During gameplay,
+moving from Spot 3 to Spot 2 illustrated the trade-off
+between immediate and future rewards, as we sacrificed
+one hour of fishing to access better fishing opportunities.
 
 *Transitions and rewards*
 
-State transitions are deterministic, as the next position is determined by the current position and chosen action. Moving outside the bay leaves the position unchanged. Fishing rewards are stochastic and depend on the fishing spot and time of day.
+State transitions are deterministic, while fishing rewards
+are stochastic and depend on position and time.
+Moving outside the bay leaves the position unchanged.
 
-Let $C_t$ denote the catch during hour $t$. The reward is defined as
+Let $C_t$ denote the catch during hour $t$. The reward is
 
 $ R_(t+1) = cases(
   C_t "," & t < 11,
   C_t - 5 d(p_(t+1), H) "," & t = 11,
 ) $
 
-where $ d(p_{t+1},H) $ is the Manhattan distance between the resulting position and the harbor. Moving or fishing outside a fishing spot produces zero catch.
+where $d(p_(t+1), H)$ is the Manhattan distance between
+the resulting position and the harbor. Moving or fishing
+outside a fishing spot produces zero catch.
 
-The objective is to maximize the expected total daily reward. Since all catches are equally valuable regardless of when they occur, the discount factor is $gamma=1 $.
+On day 44, this reward formulation resulted in a net
+catch of 45.3 kg after subtracting a towing penalty
+of 10 kg from the gross catch of 55.3 kg.
 
-*Markov property*
+The objective is to maximize the expected total daily
+reward, with a discount factor of $gamma = 1$.
 
-The current position and hour contain all the information necessary to determine the distribution of the next state and reward. The remaining time and distance to the harbor can be derived from these variables. Previous catches and actions do not influence future rewards under the original rules.
+*Alternative rule and the Markov property*
 
-*Alternative rule*
+If the boat loses its entire catch when failing to return
+to the harbor, the original state is no longer sufficient
+under the incremental reward formulation.
 
-If the boat loses its entire catch when failing to return to the harbor, the terminal penalty depends on the accumulated catch. Two boats with identical positions and times could therefore receive different terminal rewards. To preserve the Markov property with this reward formulation, the state must be extended to
+Consider two boats at the same position and time, with
+accumulated catches of 10 kg and 50 kg. Under the original
+rules, both face the same towing penalty. Under the
+alternative rule, they face different losses despite
+being in the same state and taking the same action.
+
+The reward would therefore depend on the history of
+previous catches, violating the Markov property.
+To restore it, the state must be extended to
 
 $ s_t = (t, x_t, y_t, C_t^"total") $
 
-where $ C_t^"total" $ represents the accumulated catch before the current action.
+where $C_t^"total"$ represents the accumulated catch
+before the current action.
 
+
+= Part II: Planning with a known model 
 === Task 4
 
-The Bellman optimality equation expresses the optimal value
-of a state as the maximum expected sum of the immediate
-reward and the optimal future value:
+According to Section 3.6, the Bellman optimality equation
+describes the optimal value of a state as the maximum
+expected sum of the immediate reward and the optimal
+future value:
 
 $ v_*(s) = max_a sum_(s', r) p(s', r | s, a)
   [r + gamma v_*(s')]. $
 
-Since the state transitions in the fishing game are
-deterministic and $gamma = 1$, this simplifies to
+In the fishing game, the next state is deterministic,
+while the catch is stochastic. Since we want to maximize
+the total daily catch without discounting, $gamma = 1$.
+The equation therefore simplifies to
 
 $ V_t(p) = max_(a in cal(A))
   [macron(r)_t(p,a) + V_(t+1)(p')], $
 
-where $macron(r)_t(p,a)$ is the expected immediate reward
-and $p'$ is the resulting position.
+where $macron(r)_t(p,a)$ is the expected immediate reward,
+$p$ is the current position and $p'$ is the resulting
+position.
 
-At 17:00, only one action remains before the episode
-terminates. Since no future rewards can be obtained after
-18:00, the terminal value is zero. Therefore,
+At 17:00, only one action remains before the day ends.
+Since no future rewards can be obtained after 18:00,
+$V_12(p) = 0$. The optimal value at 17:00 is therefore
 
 $ V_11(p) = max_(a in cal(A))
-  [macron(C)_11(p,a) - 5 d(p',H)]. $
+  [macron(C)_11(p,a) - 5 d(p',H)], $
 
-Unlike conventional value iteration, the fishing game has a finite horizon, and every action advances time by one hour. Consequently, the value of a state depends exclusively on states at the following hour. Starting from the final decision hour and proceeding backwards ensures that all required future values have already been computed optimally. A single backward pass is therefore sufficient to determine the optimal value function and policy. This method is known as backward induction.
+where $macron(C)_11(p,a)$ is the expected catch during
+the final hour.
+
+In Section 4.4, value iteration repeatedly updates the
+state values until they converge. In our fishing game,
+every action moves the boat one hour forward in time.
+The value of a state therefore only depends on the
+values of states one hour later.
+
+By starting at 17:00 and moving backwards, the optimal
+future values are already known when we evaluate each
+state. There is therefore no need to update the same
+state multiple times, and a single backward pass is
+sufficient. This is known as backward induction.
 
 === Task 5
-The optimal policy was computed using backward induction. For each state, all five possible actions were evaluated using the known environment model. The action maximizing the sum of the expected immediate reward and the optimal future value was stored in the policy table.
+We implemented backward induction in agents.py using
+the environment model provided by trip.py. Starting
+from the final hour, we evaluated all five actions
+for each state. The action giving the highest sum
+of expected immediate reward and optimal future
+value was stored in the policy table.
 
-For Group 30, the optimal expected daily net catch is 45.4 kg. The optimal route consists of travelling to Spot 3 during the first three hours and fishing there from 09:00 to 13:00. The boat then moves east to Spot 2 and fishes from 14:00 until 18:00.
+For our group (30), the optimal expected daily net
+catch is 45.4 kg. The optimal route is to travel
+north twice and then west to reach Spot 3 at 09:00.
+The boat fishes at Spot 3 from 09:00 to 13:00,
+moves east to Spot 2 between 13:00 and 14:00,
+and fishes there until 18:00.
 
-The expected gross catch is 55.4 kg. At nightfall, the boat remains two cells from the harbor, resulting in a towing penalty of 10 kg. Returning to the harbor would require sacrificing the final two fishing hours, which together provide an expected catch of 15.5 kg. Therefore, accepting the towing penalty is optimal.
+#figure(
+  image("images/optimal_route.png", width: 40%),
+  caption: [Optimal fishing route with a towing cost of 5 kg per cell.]
+) <optimal-route>
 
-The computed policy closely resembles the improved strategy developed in Task 2. However, the optimal policy remains at Spot 3 for one additional hour compared to the strategy used on day 44 and consistently accepts the towing penalty.
+The expected gross catch is 55.4 kg. At the end
+of the day, the boat is two cells away from the
+harbor, resulting in a towing penalty of 10 kg.
+
+Moving one cell towards the harbor during the final
+hour would save 5 kg in towing costs, but we would
+lose an expected catch of 6.9 kg. Returning completely
+to the harbor would save 10 kg, but we would lose
+an expected catch of 15.5 kg. It is therefore more
+profitable to continue fishing.
+
+The optimal policy is quite similar to our improved
+strategy in Task 2. The main difference is that the
+optimal policy stays at Spot 3 for one additional
+hour compared to our strategy on day 44 and always
+accepts the towing penalty.
 
 === Task 6
-To investigate the influence of the reward function on the optimal policy, the towing cost was varied between 0 and 20 kg per cell while keeping the remaining environment parameters unchanged.
+To investigate how the towing cost affects the optimal
+policy, we tested several integer values between 0 and
+20 kg per cell, while keeping the remaining environment
+parameters unchanged.
 
-For towing costs below 6.9 kg per cell, the optimal policy remains unchanged, and the boat continues fishing until nightfall. When the towing cost exceeds 6.9 kg per cell, the boat sacrifices its final fishing hour to move one cell towards the harbor. When the towing cost exceeds 8.6 kg per cell, the boat sacrifices both final fishing hours and returns completely to the harbor.
+#figure(
+  table(
+    columns: (1fr, 1fr, 1fr),
+    align: center,
+    inset: 5pt,
+    stroke: 0.5pt + black,
+    table.header(
+      table.cell(fill: rgb("#9fb6c6"))[*Towing cost (kg/cell)*],
+      table.cell(fill: rgb("#9fb6c6"))[*Expected net catch (kg)*],
+      table.cell(fill: rgb("#9fb6c6"))[*Distance from harbor (cells)*],
+    ),
+    [0],  [55.4], [2],
+    [2],  [51.4], [2],
+    [5],  [45.4], [2],
+    [7],  [41.5], [1],
+    [8],  [40.5], [1],
+    [9],  [39.9], [0],
+    [10], [39.9], [0],
+    [15], [39.9], [0],
+    [20], [39.9], [0],
+  ),
+  caption: [Expected net catch and distance from the harbor
+    at 18:00 for different towing costs.]
+) <towing-cost>
 
-At towing costs above 8.6 kg per cell, the optimal expected net catch remains constant at 39.9 kg, since the boat no longer incurs a towing penalty. At the threshold values, the corresponding adjacent strategies are equally profitable.
+For towing costs of 0, 2 and 5 kg per cell, the optimal
+route remains unchanged. The boat continues fishing
+until 18:00, as the expected additional catch is higher
+than the towing cost.
 
-These results demonstrate how modifying the reward function changes the optimal policy, even though the state space, action space and transition dynamics remain unchanged. The agent balances the expected reward from additional fishing against the cost of remaining away from the harbor.
+At 7 and 8 kg per cell, the boat sacrifices its final
+fishing hour to move one cell towards the harbor.
+For towing costs of 9 kg per cell and higher, the boat
+uses the final two hours to return to the harbor.
 
-= Part II: Planning with a known model 
+The expected net catch then remains constant at 39.9 kg,
+since the boat no longer receives a towing penalty.
+
+These results show how changing the reward function
+affects the optimal policy, even though the state space,
+action space and transition probabilities remain unchanged.
+This also reflects our observations in Task 2, where
+accepting a towing penalty was sometimes more profitable
+than returning to the harbor.
+
+
 = Part III: Learning without the model
 == Task 7
 Q-learning is a reinforcement learning algorithm that learns the expected future return of each state-action pair. In our fishing game, the agent maintains a Q-table containing an estimate of the expected return for each hour, boat position and possible action. This return takes into account future rewards, including fish caught and any towing cost.
@@ -284,6 +427,6 @@ When  working  on  this  project,  we  tried  our  best  to  divide  the  work  
 other, which we feel like we succeeded in. Even though we worked on different tasks, everyone has
 contributed the same amount to the project.
 
-*Kaisa*: My contribution to this project\
-*Synne*: My contribution to this project was task 7, 8 and 9 in part 3.\
+*Kaisa*: My contribution to this project was part I and part II, consisting of task 1, 2, 3, 4, 5 and 6\
+*Synne*: My contribution to this project was task 7, 8 and 9 in part III.\
 *Fayad*: My contribution to this project was Part IV (tasks 10, 11 and 12).
